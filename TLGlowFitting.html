@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TL Glow Curve Fitter</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1c26;--card:#17262f;--fg:#e4edf2;--mut:#93a6b3;--bd:#2d4150;--ac:#4cc3d6;--ac2:#06232a;--bad:#ff8a80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*{box-sizing:border-box}html{background:#0f1c26;scroll-padding-top:env(safe-area-inset-top,0px)}.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 18px;background:#0f1c26;color:#e4edf2;border-bottom:1px solid #2d4150}h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:#93a6b3}
+.logo{font:italic 700 26px/1 "IBM Plex Sans",system-ui,sans-serif;background:#4cc3d6;color:#06232a;border-radius:6px;padding:7px 11px;text-decoration:none;letter-spacing:.5px}
+nav{margin-left:auto;display:flex;gap:8px}nav a{border:1px solid #4cc3d6;color:#4cc3d6;border-radius:4px;padding:6px 14px;text-decoration:none;font-weight:600}nav a:hover,nav a:focus-visible{background:#4cc3d6;color:#06232a;outline:none}
+nav a.yt{display:flex;align-items:center;gap:7px;background:#e62117;border-color:#e62117;color:#fff}nav a.yt:hover,nav a.yt:focus-visible{background:#ff2d20;border-color:#ff2d20;color:#fff}
+footer{flex:none;background:#0f1c26;color:#93a6b3;text-align:center;font-size:12px;padding:8px 18px;border-top:1px solid #2d4150}
+@media(max-width:600px){header p{display:none}}
+.pk .g .bd{display:flex;gap:4px;align-items:center;width:100%;justify-content:flex-start;color:var(--mut);font-size:11px;margin-bottom:6px}.pk .g .bd input[type=number]{width:68px;font-size:11px}
+main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;padding:12px 18px 8px;flex:1;min-height:0}
+main>div{overflow-y:auto;min-height:0;padding-right:4px}
+@media(max-width:900px){main{display:flex;flex-direction:column;gap:8px}main>div:first-child{flex:1}main>div:last-child{order:-1;flex:none;max-height:52vh}.cvw{height:240px}}
+section{--bg:#eef3f6;--fg:#13222d;--mut:#5a6b78;--bd:#c9d5dd;--ac:#0b6e80;--ac2:#fff;--bad:#b3261e;color-scheme:light;background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:14px;margin:0 0 8px}
+textarea{width:100%;height:84px;font:12px "IBM Plex Mono",monospace;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:4px;padding:6px}
+input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:3px 5px}
+input[type=number]{width:78px;font-family:"IBM Plex Mono",monospace}
+button{font:inherit;cursor:pointer;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:4px;padding:5px 10px}
+button.p{background:var(--ac);color:var(--ac2)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0}.row label{color:var(--mut)}
+.pk{border:1px solid var(--bd);border-radius:4px;padding:6px;margin:6px 0;border-left-width:5px}
+.pk .g{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 10px}
+.pk .g div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;justify-content:space-between}.pk .g input[type=number]{width:84px}.pk .g input[type=range]{width:100%;padding:0;margin:0 0 4px;accent-color:var(--ac)}.pk .g input[type=range]:disabled{opacity:.35}
+.cvw{width:100%;height:440px}canvas{width:100%;height:100%;display:block}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:12px}
+th,td{padding:4px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:400}th:first-child,td:first-child{text-align:left}
+#msg{color:var(--mut);margin:4px 0}#msg.err{color:var(--bad)}.hint{color:var(--mut);font-size:12px}
+</style></head><body>
+<div class="app"><header><a class="logo" href="#" aria-label="Ss logo" onclick="return false">Ss</a><div class="ttl"><h1>Thermoluminescence glow curve fitter</h1>
+<p>Deconvolve glow curves into first, second and general order peaks (Kitis et al. analytical forms, Levenberg–Marquardt).</p></div><nav><a href="#" data-l="youtube" class="yt" aria-label="Watch the tutorial on YouTube"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Tutorial</a><a href="#" data-l="analysis">Data Analysis Service</a><a href="#" data-l="software">Software</a></nav></header>
+<main>
+<div>
+<section><h2>Data</h2>
+<textarea id="txt" placeholder="Paste two columns: temperature, intensity"></textarea>
+<div class="row"><input type="file" id="file" accept=".txt,.csv,.dat,.tsv">
+<label>Temperature in <select id="unit"><option value="K">K</option><option value="C">°C</option></select></label></div>
+<div class="row"><button id="load" class="p">Load pasted data</button><button id="sample">Sample data</button>
+<label>Heating rate <input type="number" id="beta" value="1" step="0.1" min="0.01"> K/s</label></div>
+<div class="row"><label>Intensity is <select id="iu"><option value="s">per second</option><option value="k">per kelvin</option></select></label>
+<label>Calibration <input type="number" id="cal" value="1" step="any" min="0"> cm⁻³ per unit area</label></div>
+<div class="hint">Temperatures are converted to K internally. Leave calibration at 1 to get relative n₀ and s″.</div></section>
+<section><h2>Peaks</h2>
+<div class="row"><select id="neword"><option value="1">First order</option><option value="2">Second order</option><option value="g">General order</option></select>
+<button id="add">Add peak</button><button id="auto">Detect peaks</button><button id="clear">Clear</button></div>
+<div id="peaks"></div>
+<div class="hint">Tick a box to vary that parameter: its slider unlocks for manual tuning (arrow keys work too) and the optimizer can move it. Untick to hold it fixed.</div></section>
+<section><h2>Fit</h2>
+<div class="row"><label>Fit range <input type="number" id="fa" step="1"> to <input type="number" id="fb" step="1"> K</label></div>
+<div class="row"><button id="fit" class="p">Fit peaks</button><button id="csv">Show CSV</button></div>
+<div id="msg"></div></section>
+</div>
+<div>
+<section><div class="cvw"><canvas id="cv"></canvas></div></section>
+<section><h2>Results</h2><div class="tw" id="res"><span class="hint">Run a fit to see peak parameters.</span></div>
+<textarea id="out" readonly style="display:none;margin-top:8px;height:120px"></textarea></section>
+</div></main></div>
+<footer>© 2026 Sci-Sim. All rights reserved.</footer>
+<script>
+const K=8.617333e-5,$=id=>document.getElementById(id);
+const COL=['#d1495b','#2e86ab','#e09f3e','#6a994e','#8e5ea2','#c4572a'];
+let data=[],peaks=[],fitInfo=null;
+const NAMES={1:'First',2:'Second',g:'General'};
+
+function pv(p,T){
+  const Im=p.Im,Tm=p.Tm,E=p.E,kT=K*T,x=E/kT*(T-Tm)/Tm;
+  if(x>300)return 0;
+  const ex=Math.exp(x),q=T*T/(Tm*Tm),c=1-2*kT/E,z=2*K*Tm/E;
+  let r;
+  if(p.ord=='1')r=Im*Math.exp(1+x-q*ex*c-z);
+  else if(p.ord=='2'){const d=q*c*ex+1+z;r=4*Im*ex/(d*d);}
+  else{const b=p.b;
+    if(Math.abs(b-1)<1e-4)r=Im*Math.exp(1+x-q*ex*c-z);
+    else{const d=(b-1)*c*q*ex+1+(b-1)*z;r=Im*Math.pow(b,b/(b-1))*ex*Math.pow(d,-b/(b-1));}}
+  return isFinite(r)?r:0;
+}
+const act=()=>peaks.filter(p=>p.on);
+const model=T=>act().reduce((s,p)=>s+pv(p,T),0);
+
+function parse(t,unit){
+  const o=[];
+  t.split(/\r?\n/).forEach(l=>{
+    const m=l.match(/-?\d+\.?\d*(?:[eE][-+]?\d+)?|-?\.\d+/g);
+    if(m&&m.length>=2){let T=+m[0];if(unit=='C')T+=273.15;o.push([T,+m[1]]);}
+  });
+  return o.sort((a,b)=>a[0]-b[0]);
+}
+function setData(d){
+  if(d.length<5){msg('Need at least 5 rows with two numeric columns.',1);return;}
+  data=d;peaks=[];fitInfo=null;
+  $('fa').value=Math.round(d[0][0]);$('fb').value=Math.round(d[d.length-1][0]);
+  msg('Loaded '+d.length+' points.');renderPeaks();showRes();draw();
+}
+function msg(t,e){const m=$('msg');m.textContent=t;m.className=e?'err':'';}
+
+function addPeak(ord,Tm,Im,E,b){
+  const ym=Math.max(...data.map(d=>d[1])),a=data[0][0],z=data[data.length-1][0];
+  const tm=Tm||(a+z)/2;
+  peaks.push({on:true,ord:ord,Im:Im||ym*.5,Tm:tm,E:E||1,b:b||1.5,fr:{Im:1,Tm:1,E:1,b:1},bd:{Im:[0,ym*5],Tm:Tm?[Math.max(a,tm-40),Math.min(z,tm+40)]:[a,z],E:[.2,3],b:[1.001,2.5]}});
+}
+function renderPeaks(){
+  $('peaks').innerHTML=peaks.map((p,i)=>{
+    const f=(k,lab,st)=>`<div><label>${lab}</label><span><input type="number" data-i="${i}" data-k="${k}" value="${+p[k].toPrecision(5)}" step="${st}" ${k=='b'&&p.ord!='g'?'disabled':''}> <input type="checkbox" data-i="${i}" data-f="${k}" ${p.fr[k]?'checked':''} ${k=='b'&&p.ord!='g'?'disabled':''} title="Vary in fit"></span><input type="range" data-i="${i}" data-s="${k}" min="${p.bd[k][0]}" max="${p.bd[k][1]}" step="${(p.bd[k][1]-p.bd[k][0])/2000}" value="${p[k]}" aria-label="${lab} slider" ${(k=='b'&&p.ord!='g')||!p.fr[k]?'disabled':''}><span class="bd"><span>min</span><input type="number" data-i="${i}" data-bk="${k}" data-bi="0" value="${+p.bd[k][0].toPrecision(5)}" step="${st}" aria-label="${lab} lower bound"><span>max</span><input type="number" data-i="${i}" data-bk="${k}" data-bi="1" value="${+p.bd[k][1].toPrecision(5)}" step="${st}" aria-label="${lab} upper bound"></span></div>`;
+    return `<div class="pk" style="border-left-color:${COL[i%6]}"><div class="row"><input type="checkbox" data-i="${i}" data-on="1" ${p.on?'checked':''} title="Include"><b>P${i+1}</b>
+<select data-i="${i}" data-o="1">${['1','2','g'].map(o=>`<option value="${o}" ${p.ord==o?'selected':''}>${NAMES[o]} order</option>`).join('')}</select>
+<button data-i="${i}" data-del="1">Remove</button></div>
+<div class="g">${f('Im','Im',1)}${f('Tm','Tm (K)',1)}${f('E','E (eV)',.01)}${f('b','b',.05)}</div></div>`;
+  }).join('')||'<div class="hint">No peaks yet. Add one or detect them from the data.</div>';
+}
+$('peaks').addEventListener('change',e=>{
+  const t=e.target,i=+t.dataset.i,p=peaks[i];if(!p)return;
+  if(t.dataset.bk){const k=t.dataset.bk,j=+t.dataset.bi,b=p.bd[k].slice();b[j]=+t.value;if(k=='E')b[0]=Math.max(b[0],.2);if(k=='b')b[0]=Math.max(b[0],1.001);if(!(b[0]<b[1])){msg('Lower bound must be below upper bound.',1);renderPeaks();return;}p.bd[k]=b;p[k]=Math.min(b[1],Math.max(b[0],p[k]));renderPeaks();draw();return;}
+  if(t.dataset.k){const k=t.dataset.k;p[k]=+t.value;const s=$('peaks').querySelector(`input[data-i="${i}"][data-s="${k}"]`);if(s)s.value=t.value;}
+  else if(t.dataset.f){p.fr[t.dataset.f]=t.checked;renderPeaks();}
+  else if(t.dataset.on)p.on=t.checked;
+  else if(t.dataset.o){p.ord=t.value;renderPeaks();}
+  draw();
+});
+$('peaks').addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset.s)return;
+  const i=+t.dataset.i,k=t.dataset.s;peaks[i][k]=+t.value;
+  const n=$('peaks').querySelector(`input[data-i="${i}"][data-k="${k}"]`);n.value=+(+t.value).toPrecision(5);
+  fitInfo=null;showRes();draw();
+});
+$('peaks').addEventListener('click',e=>{
+  if(e.target.dataset.del){peaks.splice(+e.target.dataset.i,1);renderPeaks();draw();}
+});
+
+function detect(){
+  if(!data.length)return;
+  const n=data.length,w=Math.max(2,Math.round(n/60)),s=data.map((_,i)=>{let a=0,c=0;for(let j=Math.max(0,i-w);j<=Math.min(n-1,i+w);j++){a+=data[j][1];c++;}return a/c;});
+  const mx=Math.max(...s),L=Math.max(3,Math.round(n/25)),found=[];
+  for(let i=L;i<n-L;i++){
+    let ok=true;for(let j=i-L;j<=i+L;j++)if(s[j]>s[i]){ok=false;break;}
+    if(ok&&s[i]>.06*mx)found.push(i);
+  }
+  peaks=[];
+  found.slice(0,6).forEach(i=>{
+    const h=s[i]/2,Tm=data[i][0];let a=i,b=i;
+    while(a>0&&s[a]>h)a--;while(b<n-1&&s[b]>h)b++;
+    const om=Math.max(data[b][0]-data[a][0],4),E=Math.min(3,Math.max(.3,2.52*K*Tm*Tm/om-2*K*Tm));
+    addPeak('1',Tm,s[i],E);
+  });
+  if(!peaks.length)msg('No clear peaks found. Add peaks by hand.',1);else msg('Detected '+peaks.length+' peak(s). Adjust if needed, then fit.');
+  fitInfo=null;renderPeaks();showRes();draw();
+}
+
+function solve(A,g){
+  const n=g.length,M=A.map((r,i)=>r.concat(g[i]));
+  for(let c=0;c<n;c++){
+    let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+    if(Math.abs(M[p][c])<1e-300)return null;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k];}
+  }
+  const x=new Array(n);
+  for(let i=n-1;i>=0;i--){let s=M[i][n];for(let k=i+1;k<n;k++)s-=M[i][k]*x[k];x[i]=s/M[i][i];}
+  return x;
+}
+function runFit(){
+  if(!data.length||!act().length){msg('Load data and add at least one peak.',1);return;}
+  const lo=+$('fa').value,hi=+$('fb').value,dd=data.filter(d=>d[0]>=lo&&d[0]<=hi);
+  if(dd.length<8){msg('Fit range holds too few points.',1);return;}
+  const fp=[];act().forEach(p=>['Im','Tm','E'].concat(p.ord=='g'?['b']:[]).forEach(k=>{if(p.fr[k])fp.push([p,k]);}));
+  if(!fp.length){msg('Tick at least one parameter to vary.',1);return;}
+  const get=()=>fp.map(([p,k])=>p[k]),
+        set=v=>fp.forEach(([p,k],i)=>{p[k]=Math.min(p.bd[k][1],Math.max(p.bd[k][0],v[i]));}),
+        res=()=>dd.map(d=>d[1]-model(d[0])),sse=r=>r.reduce((a,x)=>a+x*x,0);
+  let v=get();set(v);v=get();let r=res(),S=sse(r),lam=1e-2,it=0,done=false;
+  for(;it<300&&!done;it++){
+    const n=v.length,J=[];
+    for(let j=0;j<n;j++){
+      const h=Math.max(Math.abs(v[j])*1e-5,1e-7),v2=v.slice();v2[j]+=h;set(v2);
+      const r2=res();J.push(r.map((x,i)=>(x-r2[i])/h));set(v);
+    }
+    const A=J.map(a=>J.map(b=>a.reduce((s,x,i)=>s+x*b[i],0))),g=J.map(a=>a.reduce((s,x,i)=>s+x*r[i],0));
+    let acc=false;
+    while(lam<1e12){
+      const Al=A.map((row,i)=>row.map((x,j)=>i==j?x*(1+lam)+1e-12:x)),d=solve(Al,g);
+      if(d){
+        set(v.map((x,i)=>x+d[i]));const rn=res(),Sn=sse(rn);
+        if(Sn<S){const rel=(S-Sn)/S;v=get();r=rn;S=Sn;lam=Math.max(lam/3,1e-9);acc=true;if(rel<1e-10)done=true;break;}
+      }
+      lam*=4;set(v);
+    }
+    if(!acc)done=true;
+  }
+  set(v);
+  const mean=dd.reduce((s,d)=>s+d[1],0)/dd.length,sst=dd.reduce((s,d)=>s+(d[1]-mean)**2,0);
+  const sf=dd.reduce((s,d)=>s+model(d[0]),0),sa=dd.reduce((s,d)=>s+Math.abs(d[1]-model(d[0])),0);
+  fitInfo={fom:100*sa/sf,r2:1-S/sst,it:it,lo:lo,hi:hi};
+  const hit=fp.filter(([p,k])=>{const w=p.bd[k][1]-p.bd[k][0];return p[k]-p.bd[k][0]<1e-4*w||p.bd[k][1]-p[k]<1e-4*w;}).map(([p,k])=>'P'+(peaks.indexOf(p)+1)+' '+k);
+  msg('Fit finished in '+it+' iterations.'+(hit.length?' At a bound: '+hit.join(', ')+'. Widen the bounds or check the start.':''));renderPeaks();showRes();draw();
+}
+
+function area(p,a,z){const lo=Math.max(100,a-100),hi=z+150,N=2000,st=(hi-lo)/N;let s=0;for(let i=0;i<N;i++){const T=lo+i*st;s+=(pv(p,T)+pv(p,T+st))/2*st;}return s;}
+function showRes(){
+  const el=$('res'),pk=act();
+  if(!fitInfo||!pk.length){el.innerHTML='<span class="hint">Run a fit to see peak parameters.</span>';return;}
+  const beta=+$('beta').value||1,a=fitInfo.lo,z=fitInfo.hi,ar=pk.map(p=>area(p,a,z)),cal=+$('cal').value>0?+$('cal').value:1,rel=cal===1,pers=$('iu').value=='s';
+  const rows=pk.map((p,i)=>{
+    const bb=p.ord=='2'?2:p.ord=='g'?p.b:1,Tm=p.Tm,z1=2*K*Tm/p.E;
+    const s=beta*p.E/(K*Tm*Tm)*Math.exp(p.E/(K*Tm))/(1+(bb-1)*z1);
+    const n0=cal*ar[i]/(pers?beta:1),s2=n0>0?s/Math.pow(n0,bb-1):NaN,f=x=>isFinite(x)?x.toExponential(2):'—';
+    return `<tr><td style="color:${COL[peaks.indexOf(p)%6]}">P${peaks.indexOf(p)+1} ${NAMES[p.ord]}</td><td>${Tm.toFixed(1)}</td><td>${(Tm-273.15).toFixed(1)}</td><td>${p.Im.toPrecision(4)}</td><td>${p.E.toFixed(3)}</td><td>${bb.toFixed(3)}</td><td>${s.toExponential(2)}</td><td>${ar[i].toExponential(3)}</td><td>${f(n0)}</td><td>${f(s2)}</td></tr>`;
+  }).join('');
+  el.innerHTML=`<table><tr><th>Peak</th><th>Tm (K)</th><th>Tm (°C)</th><th>Im</th><th>E (eV)</th><th>b</th><th>s′ (1/s)</th><th>Area</th><th>n₀${rel?' (rel.)':''}</th><th>s″${rel?' (rel.)':''}</th></tr>${rows}</table>
+<p class="hint">FOM = ${fitInfo.fom.toFixed(2)}% · R² = ${fitInfo.r2.toFixed(5)} · fit range ${a.toFixed(0)}–${z.toFixed(0)} K. s′ comes from Chen's peak-maximum relation at the heating rate entered (equal to s for first order). Area is the fitted model integrated over a wider temperature window, so a peak cut off by the data edge is extrapolated. n₀ = calibration × area${pers?' / β':''}; s″ = s′ / n₀^(b−1). ${rel?'Calibration is 1, so n₀ and s″ are relative: for b ≠ 1, s″ depends on your intensity scale and is not comparable between samples.':'Units: n₀ in cm⁻³, s″ in cm^(3(b−1))·s⁻¹.'}</p>`;
+}
+$('csv').onclick=()=>{
+  if(!data.length)return;const pk=act(),o=$('out');
+  o.value=['T_K,exp,fit,'+pk.map((p,i)=>'P'+(peaks.indexOf(p)+1)).join(',')].concat(data.map(d=>[d[0],d[1],model(d[0])].concat(pk.map(p=>pv(p,d[0]))).map(x=>+(+x).toPrecision(6)).join(','))).join('\n');
+  o.style.display='block';o.select();
+};
+
+function draw(){
+  const c=$('cv'),dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+  const cs=getComputedStyle(c),col=n=>cs.getPropertyValue(n).trim();
+  g.font='11px "IBM Plex Mono",monospace';g.textBaseline='middle';
+  if(!data.length){g.fillStyle=col('--mut');g.font='14px "IBM Plex Sans",sans-serif';g.fillText('Paste data or load the sample to begin.',20,30);return;}
+  const m={l:56,r:12,t:10,b:26},rh=64,gap=14,ph=h-m.t-m.b-rh-gap,pw=w-m.l-m.r;
+  const a=data[0][0],z=data[data.length-1][0],N=400,grid=[];
+  for(let i=0;i<=N;i++)grid.push(a+(z-a)*i/N);
+  const pk=act(),tot=grid.map(model);
+  const ym=Math.max(...data.map(d=>d[1]),...tot)*1.06;
+  const X=T=>m.l+(T-a)/(z-a)*pw,Y=v=>m.t+ph-v/ym*ph;
+  const res=data.map(d=>d[1]-model(d[0])),rm=Math.max(1e-9,...res.map(Math.abs))*1.1,ry=m.t+ph+gap+rh/2;
+  g.strokeStyle=col('--bd');g.fillStyle=col('--mut');g.lineWidth=1;g.textAlign='center';
+  const step=[10,20,25,50,100].find(s=>(z-a)/s<9)||100;
+  for(let T=Math.ceil(a/step)*step;T<=z;T+=step){g.beginPath();g.moveTo(X(T),m.t);g.lineTo(X(T),m.t+ph+gap+rh);g.globalAlpha=.4;g.stroke();g.globalAlpha=1;g.fillText(T,X(T),h-12);}
+  g.textAlign='right';
+  for(let i=0;i<=4;i++){const v=ym*i/4;g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(m.l+pw,Y(v));g.globalAlpha=.4;g.stroke();g.globalAlpha=1;g.fillText(v>=1e4||v<.1&&v>0?v.toExponential(1):+v.toPrecision(3),m.l-6,Y(v));}
+  g.textAlign='center';g.fillText('Temperature (K)',m.l+pw/2,h-1);
+  g.save();g.translate(11,m.t+ph/2);g.rotate(-Math.PI/2);g.fillText('TL intensity',0,0);g.restore();
+  pk.forEach(p=>{
+    const k=peaks.indexOf(p),cl=COL[k%6];g.beginPath();g.moveTo(X(a),Y(0));
+    grid.forEach(T=>g.lineTo(X(T),Y(pv(p,T))));g.lineTo(X(z),Y(0));g.closePath();
+    g.fillStyle=cl;g.globalAlpha=.22;g.fill();g.globalAlpha=1;g.strokeStyle=cl;g.lineWidth=1.5;g.stroke();
+  });
+  g.fillStyle=col('--fg');g.globalAlpha=.55;
+  data.forEach(d=>{g.beginPath();g.arc(X(d[0]),Y(d[1]),2,0,7);g.fill();});g.globalAlpha=1;
+  if(pk.length){g.beginPath();grid.forEach((T,i)=>i?g.lineTo(X(T),Y(tot[i])):g.moveTo(X(T),Y(tot[i])));g.strokeStyle=col('--fg');g.lineWidth=2;g.stroke();}
+  g.strokeStyle=col('--mut');g.lineWidth=1;g.beginPath();g.moveTo(m.l,ry);g.lineTo(m.l+pw,ry);g.stroke();
+  if(pk.length){g.fillStyle=col('--ac');data.forEach((d,i)=>{g.fillRect(X(d[0])-1,ry-res[i]/rm*rh/2-1,2,2);});}
+  g.fillStyle=col('--mut');g.textAlign='right';g.fillText('residual',m.l-6,ry);
+}
+addEventListener('resize',draw);
+
+$('load').onclick=()=>setData(parse($('txt').value,$('unit').value));
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('txt').value=r.result;setData(parse(r.result,$('unit').value));};r.readAsText(f);};
+$('sample').onclick=()=>{
+  const ps=[{ord:'1',Im:900,Tm:395,E:.95,b:1},{ord:'2',Im:1500,Tm:455,E:1.25,b:2},{ord:'g',Im:700,Tm:520,E:1.5,b:1.6}],d=[];
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let T=330;T<=620;T+=1.5){const y=ps.reduce((s,p)=>s+pv(p,T),0);d.push([T,Math.max(0,y*(1+.03*(rnd()-.5)*2)+8*(rnd()-.5))]);}
+  $('unit').value='K';$('txt').value=d.map(x=>x[0].toFixed(1)+', '+x[1].toFixed(2)).join('\n');setData(d);detect();
+};
+$('add').onclick=()=>{if(!data.length)return msg('Load data first.',1);addPeak($('neword').value);renderPeaks();draw();};
+$('auto').onclick=detect;
+$('clear').onclick=()=>{peaks=[];fitInfo=null;renderPeaks();showRes();draw();};
+$('fit').onclick=runFit;
+['beta','iu','cal'].forEach(id=>$(id).addEventListener('input',()=>{if(fitInfo)showRes();}));
+const LINKS={youtube:'',analysis:'',software:''};/* put your URLs here */
+document.querySelectorAll('nav a').forEach(a=>{const u=LINKS[a.dataset.l];if(u){a.href=u;a.target='_blank';a.rel='noopener';}else a.addEventListener('click',e=>{e.preventDefault();msg('The "'+a.textContent+'" link has not been set yet.',1);});});
+renderPeaks();draw();
+</script></body></html>
