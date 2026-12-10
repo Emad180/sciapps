@@ -1,40 +1,65 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TL Glow Curve Fitter</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0f1c26;--card:#17262f;--fg:#e4edf2;--mut:#93a6b3;--bd:#2d4150;--ac:#4cc3d6;--ac2:#06232a;--bad:#ff8a80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+<html lang="en">
+<head>
+
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="canonical" href="https://sciapps.sci-sim.com/TLGlowFitting.html" />
+  <meta name="description"
+    content="Best thermoluminescence fitting app - first, second, and general order kinetics - derived parameters">
+  <meta name="keywords"
+    content="TL Glow curve, fitting application, first, second, and general order kinetics">
+  <meta name="author" content="Emad Hasabeldaim Hadi Hasabeldaim">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VN7DCH0DKV"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-VN7DCH0DKV');
+    </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TL Glow Curve Fitter | online app</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+    
+    <style>
+    :root{color-scheme:dark;--bg:#0f1c26;--card:#17262f;--fg:#e4edf2;--mut:#93a6b3;--bd:#2d4150;--ac:#4cc3d6;--ac2:#06232a;--bad:#ff8a80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
 
-*{box-sizing:border-box}html{background:#0f1c26;scroll-padding-top:env(safe-area-inset-top,0px)}.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 18px;background:#0f1c26;color:#e4edf2;border-bottom:1px solid #2d4150}h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:#93a6b3}
-.logo{font:italic 700 26px/1 "IBM Plex Sans",system-ui,sans-serif;background:#4cc3d6;color:#06232a;border-radius:6px;padding:7px 11px;text-decoration:none;letter-spacing:.5px}
-nav{margin-left:auto;display:flex;gap:8px}nav a{border:1px solid #4cc3d6;color:#4cc3d6;border-radius:4px;padding:6px 14px;text-decoration:none;font-weight:600}nav a:hover,nav a:focus-visible{background:#4cc3d6;color:#06232a;outline:none}
-nav a.yt{display:flex;align-items:center;gap:7px;background:#e62117;border-color:#e62117;color:#fff}nav a.yt:hover,nav a.yt:focus-visible{background:#ff2d20;border-color:#ff2d20;color:#fff}
-footer{flex:none;background:#0f1c26;color:#93a6b3;text-align:center;font-size:12px;padding:8px 18px;border-top:1px solid #2d4150}
-@media(max-width:600px){header p{display:none}}
-.pk .g .bd{order:3;display:flex;gap:3px;align-items:center;margin-left:auto;color:var(--mut);font-size:10px}.pk .g .bd input[type=number]{width:54px;font-size:10px;padding:2px 3px}
-main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;padding:12px 18px 8px;flex:1;min-height:0}
-main>div{overflow-y:auto;min-height:0;padding-right:4px}
-@media(max-width:900px){main{display:flex;flex-direction:column;gap:8px}main>div:first-child{flex:1}main>div:last-child{order:-1;flex:none;max-height:52vh}.cvw{height:240px}}
-section{--bg:#eef3f6;--fg:#13222d;--mut:#5a6b78;--bd:#c9d5dd;--ac:#0b6e80;--ac2:#fff;--bad:#b3261e;color-scheme:light;background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:12px;margin-bottom:12px}
-h2{font-size:14px;margin:0 0 8px}
-textarea{width:100%;height:84px;font:12px "IBM Plex Mono",monospace;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:4px;padding:6px}
-input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:3px 5px}
-input[type=number]{width:78px;font-family:"IBM Plex Mono",monospace}
-button{font:inherit;cursor:pointer;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:4px;padding:5px 10px}
-button.p{background:var(--ac);color:var(--ac2)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0}.row label{color:var(--mut)}
-.pk{border:1px solid var(--bd);border-radius:4px;padding:6px;margin:6px 0;border-left-width:5px}
-.pk{min-width:0}.pk .g{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.pk .g div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;justify-content:space-between}.pk .g input[type=number]{width:70px}.pk .g input[type=range]{order:4;width:100%;padding:0;margin:0 0 4px;accent-color:var(--ac)}.pk .g input[type=range]:disabled{opacity:.35}
-.cvw{width:100%;height:440px}canvas{width:100%;height:100%;display:block}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:12px}
-th,td{padding:4px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:400}th:first-child,td:first-child{text-align:left}
-#msg{color:var(--mut);margin:4px 0}#msg.err{color:var(--bad)}.hint{color:var(--mut);font-size:12px}
-</style></head><body>
+    *{box-sizing:border-box}html{background:#0f1c26;scroll-padding-top:env(safe-area-inset-top,0px)}.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+    body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+    header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 18px;background:#0f1c26;color:#e4edf2;border-bottom:1px solid #2d4150}h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:#93a6b3}
+    .logo{font:italic 700 26px/1 "IBM Plex Sans",system-ui,sans-serif;background:#4cc3d6;color:#06232a;border-radius:6px;padding:7px 11px;text-decoration:none;letter-spacing:.5px}
+    nav{margin-left:auto;display:flex;gap:8px}nav a{border:1px solid #4cc3d6;color:#4cc3d6;border-radius:4px;padding:6px 14px;text-decoration:none;font-weight:600}nav a:hover,nav a:focus-visible{background:#4cc3d6;color:#06232a;outline:none}
+    nav a.yt{display:flex;align-items:center;gap:7px;background:#e62117;border-color:#e62117;color:#fff}nav a.yt:hover,nav a.yt:focus-visible{background:#ff2d20;border-color:#ff2d20;color:#fff}
+    footer{flex:none;background:#0f1c26;color:#93a6b3;text-align:center;font-size:12px;padding:8px 18px;border-top:1px solid #2d4150}
+    @media(max-width:600px){header p{display:none}}
+    .pk .g .bd{order:3;display:flex;gap:3px;align-items:center;margin-left:auto;color:var(--mut);font-size:10px}.pk .g .bd input[type=number]{width:54px;font-size:10px;padding:2px 3px}
+    main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;padding:12px 18px 8px;flex:1;min-height:0}
+    main>div{overflow-y:auto;min-height:0;padding-right:4px}
+    @media(max-width:900px){main{display:flex;flex-direction:column;gap:8px}main>div:first-child{flex:1}main>div:last-child{order:-1;flex:none;max-height:52vh}.cvw{height:240px}}
+    section{--bg:#eef3f6;--fg:#13222d;--mut:#5a6b78;--bd:#c9d5dd;--ac:#0b6e80;--ac2:#fff;--bad:#b3261e;color-scheme:light;background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:12px;margin-bottom:12px}
+    h2{font-size:14px;margin:0 0 8px}
+    textarea{width:100%;height:84px;font:12px "IBM Plex Mono",monospace;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:4px;padding:6px}
+    input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:3px 5px}
+    input[type=number]{width:78px;font-family:"IBM Plex Mono",monospace}
+    button{font:inherit;cursor:pointer;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:4px;padding:5px 10px}
+    button.p{background:var(--ac);color:var(--ac2)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+    .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0}.row label{color:var(--mut)}
+    .pk{border:1px solid var(--bd);border-radius:4px;padding:6px;margin:6px 0;border-left-width:5px}
+    .pk{min-width:0}.pk .g{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+    .pk .g div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;justify-content:space-between}.pk .g input[type=number]{width:70px}.pk .g input[type=range]{order:4;width:100%;padding:0;margin:0 0 4px;accent-color:var(--ac)}.pk .g input[type=range]:disabled{opacity:.35}
+    .cvw{width:100%;height:440px}canvas{width:100%;height:100%;display:block}
+    .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:12px}
+    th,td{padding:4px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:400}th:first-child,td:first-child{text-align:left}
+    #msg{color:var(--mut);margin:4px 0}#msg.err{color:var(--bad)}.hint{color:var(--mut);font-size:12px}
+    </style>
+</head>
+
+<body>
 <div class="app"><header><a class="logo" href="#" aria-label="Ss logo" onclick="return false">Ss</a><div class="ttl"><h1>Thermoluminescence glow curve fitter</h1>
 <p>Deconvolve glow curves into first, second and general order peaks (Kitis et al. analytical forms, Levenberg–Marquardt).</p></div><nav><a href="#" data-l="youtube" class="yt" aria-label="Watch the tutorial on YouTube"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Tutorial</a><a href="#" data-l="analysis">Data Analysis Service</a><a href="#" data-l="software">Software</a></nav></header>
 <main>
