@@ -292,7 +292,7 @@ $('auto').onclick=detect;
 $('clear').onclick=()=>{peaks=[];fitInfo=null;renderPeaks();showRes();draw();};
 $('fit').onclick=runFit;
 ['beta','iu','cal'].forEach(id=>$(id).addEventListener('input',()=>{if(fitInfo)showRes();}));
-const LINKS={youtube:'',analysis:'',software:''};/* put your URLs here */
+const LINKS={youtube:'',analysis:'https://analysis.sci-sim.com/',software:'https://sciapps.sci-sim.com/CIE1931.html'};/* put your URLs here */
 document.querySelectorAll('nav a').forEach(a=>{const u=LINKS[a.dataset.l];if(u){a.href=u;a.target='_blank';a.rel='noopener';}else a.addEventListener('click',e=>{e.preventDefault();msg('The "'+a.textContent+'" link has not been set yet.',1);});});
 renderPeaks();draw();
 </script></body></html>
