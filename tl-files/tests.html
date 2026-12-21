@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+  tests.html - runs the self-checks from tl-tests.js in the browser.
+  Open it from the same folder as the other files. Green = pass, red = fail.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>TL fitter self-checks</title>
+<style>
+ body{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0f1c26;color:#e4edf2;margin:0;padding:20px}
+ h1{font:600 18px system-ui,sans-serif;color:#4cc3d6}
+ pre{white-space:pre-wrap}.p{color:#7bd88f}.f{color:#ff7b72;font-weight:700}
+</style></head><body>
+<h1>TL fitter - self-checks</h1><div id="out"></div><pre id="sum"></pre>
+<script src="tl-models.js"></script><script src="tl-fit.js"></script><script src="tl-tests.js"></script>
+<script>
+  var out=document.getElementById('out');
+  function show(line){
+    line.split('\n').forEach(function(t){
+      var d=document.createElement('div');
+      d.className=t.indexOf('PASS')===0?'p':t.indexOf('FAIL')===0?'f':'';
+      d.textContent=t||' ';out.appendChild(d);});
+  }
+  TLTests.runAsync(show).then(function(fails){
+    document.title=(fails?'FAIL ':'PASS ')+document.title;
+  });
+</script></body></html>

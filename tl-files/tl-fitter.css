@@ -1,0 +1,318 @@
+/*
+ * tl-fitter.css  -  Look of the TL Glow Curve Fitter
+ * ==================================================
+ *
+ * HOW THIS FILE IS ORGANISED
+ *   1. Colour tokens   every colour used in the app, defined once
+ *   2. Page frame      html, body, the one-screen layout
+ *   3. Header          logo, title, top-bar buttons
+ *   4. Footer
+ *   5. Two columns     left controls and right plot/results, scrolling separately
+ *   6. Panels          the white "section" boxes and the form controls inside them
+ *   7. Peak cards      one card per peak, with its parameter rows
+ *   8. Plot and table
+ *   9. Small screens   rules for narrow windows
+ *
+ * TO CHANGE THE COLOURS: edit section 1 only. The plot (tl-plot.js) also
+ * reads --muted, --border, --ink and --brand from here.
+ */
+
+/* ===================================================================== *
+ * 1. Colour tokens
+ * ===================================================================== */
+:root {
+  /* Dark "chrome": page background, header and footer */
+  --chrome-bg:      #0f1c26;
+  --chrome-border:  #2d4150;
+  --chrome-text:    #e4edf2;
+  --chrome-muted:   #93a6b3;
+
+  /* Teal accent used on the dark chrome (logo, top-bar buttons) */
+  --accent:         #4cc3d6;
+  --accent-ink:     #06232a;   /* text on top of --accent */
+
+  /* YouTube-style tutorial button */
+  --youtube:        #e62117;
+  --youtube-hover:  #ff2d20;
+
+  /* White panels and what is inside them */
+  --panel-bg:       #ffffff;
+  --ink:            #13222d;   /* main text and plot lines */
+  --muted:          #5a6b78;   /* secondary text, labels, axis text */
+  --border:         #c9d5dd;   /* panel and field borders, grid lines */
+  --field-bg:       #eef3f6;   /* input boxes */
+  --brand:          #0b6e80;   /* buttons, sliders, focus rings on panels */
+  --on-brand:       #ffffff;   /* text on top of --brand */
+  --error:          #b3261e;
+
+  /* Allow for phone notches (the page is meant to be used full screen). */
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ===================================================================== *
+ * 2. Page frame
+ * ===================================================================== */
+*            { box-sizing: border-box; }
+html         { background: var(--chrome-bg); scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+body {
+  margin: 0;
+  background: var(--chrome-bg);
+  color: var(--ink);
+  font: 14px/1.45 "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/* .app is exactly one screen high (100dvh = the visible height on phones too).
+   Header on top, the two columns fill the rest. The footer is outside .app,
+   so it sits just below the screen. */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===================================================================== *
+ * 3. Header
+ * ===================================================================== */
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 18px;
+  background: var(--chrome-bg);
+  color: var(--chrome-text);
+  border-bottom: 1px solid var(--chrome-border);
+}
+h1             { font-size: 20px; margin: 0; }
+header p       { margin: 2px 0 0; color: var(--chrome-muted); }
+
+/* "Ss" badge */
+.logo {
+  font: italic 700 26px/1 "IBM Plex Sans", system-ui, sans-serif;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 6px;
+  padding: 7px 11px;
+  text-decoration: none;
+  letter-spacing: .5px;
+}
+a {
+  color: inherit;
+}
+
+/* Top-bar buttons, pushed to the right edge */
+nav { margin-left: auto; display: flex; gap: 8px; }
+nav a {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 6px 14px;
+  text-decoration: none;
+  font-weight: 600;
+}
+nav a:hover,
+nav a:focus-visible { background: var(--accent); color: var(--accent-ink); outline: none; }
+
+/* The red Tutorial button */
+nav a.youtube {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--youtube);
+  border-color: var(--youtube);
+  color: #fff;
+}
+nav a.youtube:hover,
+nav a.youtube:focus-visible { background: var(--youtube-hover); border-color: var(--youtube-hover); color: #fff; }
+
+/* ===================================================================== *
+ * 4. Footer
+ * ===================================================================== */
+footer {
+  flex: none;
+  background: var(--chrome-bg);
+  color: var(--chrome-muted);
+  text-align: center;
+  font-size: 12px;
+  padding: 8px 18px;
+  border-top: 1px solid var(--chrome-border);
+}
+
+/* ===================================================================== *
+ * 5. Two columns
+ * ===================================================================== */
+/* Left column 300-380 px wide, right column takes the rest. */
+main {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 18px 8px;
+  flex: 1;
+  min-height: 0;
+}
+/* Each column scrolls by itself, so the plot stays visible while you scroll the controls. */
+main > div { overflow-y: auto; min-height: 0; padding-right: 4px; }
+
+/* ===================================================================== *
+ * 6. Panels and form controls
+ * ===================================================================== */
+section {
+  background: var(--panel-bg);
+  color: var(--ink);
+  color-scheme: light;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+h2 { font-size: 14px; margin: 0 0 8px; }
+
+textarea {
+  width: 100%;
+  height: 84px;
+  font: 12px "IBM Plex Mono", monospace;
+  background: var(--field-bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px;
+}
+input, select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 5px;
+}
+input[type=number] { width: 78px; font-family: "IBM Plex Mono", monospace; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--brand);
+  background: transparent;
+  color: var(--brand);
+  border-radius: 4px;
+  padding: 5px 10px;
+}
+button.primary { background: var(--brand); color: var(--on-brand); }  /* "Load pasted data", "Fit peaks" */
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+/* A line of controls that wraps on narrow screens */
+.row       { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0; }
+.row label { color: var(--muted); }
+
+.hint      { color: var(--muted); font-size: 12px; }
+
+/* Progress bar of a running fit */
+#fit-progress[hidden], #btn-stop[hidden] { display: none; }
+#fit-progress           { margin: 6px 0; }
+#fit-progress .bar      { height: 8px; border-radius: 4px; background: var(--field-bg); border: 1px solid var(--border); overflow: hidden; }
+#fit-progress-bar       { height: 100%; width: 0; background: var(--brand); transition: width 0.12s linear; }
+button:disabled         { opacity: 0.5; cursor: not-allowed; }
+
+/* Message line under the Fit button */
+#status      { color: var(--muted); margin: 4px 0; }
+#status.err  { color: var(--error); }
+
+/* ===================================================================== *
+ * 7. Peak cards
+ *    Each parameter row, in DOM order:
+ *      label | value box + vary tick | slider | min-max boxes
+ *    "order" on the last two puts min-max on the label's line (right
+ *    aligned) and the slider on its own line underneath.
+ * ===================================================================== */
+.peak-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-left-width: 5px;           /* colour is set per peak by tl-app.js */
+  border-radius: 4px;
+  padding: 6px;
+  margin: 6px 0;
+}
+.param-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+
+.param-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 4px;
+}
+.param-grid input[type=number] { width: 70px; }
+
+.param-grid input[type=range] {
+  order: 4;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 4px;
+  accent-color: var(--brand);
+}
+.param-grid input[type=range]:disabled { opacity: .35; }
+
+/* Small min-max boxes */
+.param-grid .bounds {
+  order: 3;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+}
+.param-grid .bounds input[type=number] { width: 54px; font-size: 10px; padding: 2px 3px; }
+
+/* ===================================================================== *
+ * 8. Plot and results table
+ * ===================================================================== */
+.plot-box { width: 100%; height: 440px; }
+canvas    { width: 100%; height: 100%; display: block; }
+
+.table-wrap { overflow-x: auto; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+}
+th, td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+th                          { color: var(--muted); font-weight: 400; }
+th:first-child, td:first-child { text-align: left; }
+
+/* ===================================================================== *
+ * 9. Small screens
+ * ===================================================================== */
+@media (max-width: 600px) {
+  header p { display: none; }            /* hide the subtitle on phones */
+}
+
+@media (max-width: 900px) {
+  /* One column: plot and results on top (at most half the screen), controls below. */
+  main                    { display: flex; flex-direction: column; gap: 8px; }
+  main > div:first-child  { flex: 1; }
+  main > div:last-child   { order: -1; flex: none; max-height: 52vh; }
+  .plot-box               { height: 240px; }
+}
+
+
+/* ------------------------------------------------------------------ *
+ * 9. Fit options (collapsible block in the Fit section)
+ * ------------------------------------------------------------------ */
+details#fit-options { margin: 8px 0; }
+details#fit-options > summary { cursor: pointer; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+details#fit-options input[type="number"] { width: 90px; }
+.unc-table { margin-top: 8px; }

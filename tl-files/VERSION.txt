@@ -1,0 +1,3 @@
+TL Glow-Curve Fitter v29 - 2026-12-18
+Adds: linear background, Poisson weights, robust loss, uncertainties, TLDecPy fo_ka/fo_wp/otor_lw forms, FOM on measured data, E limits 0.1-5 eV, four-curve benchmark.
+To update: delete your old folder and use the contents of this zip.
