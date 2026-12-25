@@ -8,10 +8,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="canonical" href="https://sciapps.sci-sim.com/bandgap.html" />
+
+  <meta name="description"
+    content="A browser tool that finds optical band gaps from UV-Vis spectra. You paste or load absorbance, transmittance or diffuse reflectance data, choose the transition type, and read the band gap from a Tauc plot (with Kubelka-Munk for powders) and the Urbach energy from the absorption tail, both with uncertainties. Teal and navy scientific look; also known as a Tauc plot calculator.">
+  <meta name="keywords"
+    content="Bandgap, UV-Vis spectroscopy, transmittance, absorption, reflectance, Tauc plot, Urbach Energy">
+  <meta name="author" content="Emad Hasabeldaim Hadi Hasabeldaim">
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-VN7DCH0DKV');
+    </script>
   <title>Band Gap Calculator</title>
-  <meta name="claude:search" content="A browser tool that finds optical band gaps from UV-Vis spectra. You paste or load absorbance, transmittance or diffuse reflectance data, choose the transition type, and read the band gap from a Tauc plot (with Kubelka-Munk for powders) and the Urbach energy from the absorption tail, both with uncertainties. Teal and navy scientific look; also known as a Tauc plot calculator.">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="bandgap.css">
+  <link rel="stylesheet" href="bandgap/bandgap.css">
 </head>
 <body>
 <div class="app">
@@ -19,9 +34,10 @@
     <a class="logo" href="#" aria-label="Ss logo" onclick="return false">Ss</a>
     <div class="title">
       <h1>Optical band gap calculator</h1>
-      <p>Band gap and Urbach energy from UV-Vis spectra of films and powders.
-        <a href="https://doi.org/10.1021/acs.jpclett.8b02892">REF1</a>,
-        <a href="https://doi.org/10.1002/pssb.201552007">REF2</a></p>
+      <p>Band gap and Urbach energy from UV-Vis spectra.
+        <a href="https://doi.org/10.1021/acs.jpclett.8b02892" target="_blank">REF1</a>,
+        <a href="https://doi.org/10.1002/pssb.19660150224" target="_blank">REF2</a>, 
+        <a href="http://dx.doi.org/10.1063/1.4801900" target="_blank">REF3</a></p>   
     </div>
     <!-- Put the addresses in LINKS at the top of bg-app.js. -->
     <nav>
@@ -128,10 +144,8 @@
 <footer>© 2026 Sci-Sim. All rights reserved.</footer>
 
 <!-- ORDER MATTERS: each file needs the ones above it. -->
-<script src="bg-core.js"></script>
-<script src="bg-plot.js"></script>
-<script src="bg-app.js"></script>
-<!-- Keeps what a visitor typed when a new version is published on claude.ai; does nothing elsewhere. -->
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="bandgap/bg-core.js"></script>
+<script src="bandgap/bg-plot.js"></script>
+<script src="bandgap/bg-app.js"></script>
 </body>
 </html>
