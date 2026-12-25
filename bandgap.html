@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+  Band Gap Calculator - page structure
+  Looks: bandgap.css   Formulas: bg-core.js   Plot: bg-plot.js   Behaviour: bg-app.js
+  The ids are the contract between this file and bg-app.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Band Gap Calculator</title>
+  <meta name="claude:search" content="A browser tool that finds optical band gaps from UV-Vis spectra. You paste or load absorbance, transmittance or diffuse reflectance data, choose the transition type, and read the band gap from a Tauc plot (with Kubelka-Munk for powders) and the Urbach energy from the absorption tail, both with uncertainties. Teal and navy scientific look; also known as a Tauc plot calculator.">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="bandgap.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="logo" href="#" aria-label="Ss logo" onclick="return false">Ss</a>
+    <div class="title">
+      <h1>Optical band gap calculator</h1>
+      <p>Band gap and Urbach energy from UV-Vis spectra of films and powders.
+        <a href="https://doi.org/10.1021/acs.jpclett.8b02892">REF1</a>,
+        <a href="https://doi.org/10.1002/pssb.201552007">REF2</a></p>
+    </div>
+    <!-- Put the addresses in LINKS at the top of bg-app.js. -->
+    <nav>
+      <a href="#" data-link="youtube" class="youtube" aria-label="Watch the tutorial on YouTube">
+        <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Tutorial</a>
+      <a href="https://analysis.sci-sim.com/" data-link="analysis">Data Analysis Support</a>
+      <a href="https://sciapps.sci-sim.com/CIE1931.html" data-link="software">Software</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Left column: controls -->
+    <div>
+      <section>
+        <h2>Data</h2>
+        <div class="row">
+          <label>x is <select id="x-unit"><option value="nm">wavelength (nm)</option><option value="eV">energy (eV)</option><option value="cm">wavenumber (cm⁻¹)</option></select></label>
+          <label>y is <select id="y-kind">
+            <option value="A">absorbance</option><option value="T">transmittance</option>
+            <option value="R">diffuse reflectance (powder)</option>
+            <option value="a">α (cm⁻¹)</option><option value="F">F(R), already converted</option></select></label>
+          <label id="scale-label">in <select id="y-scale"><option value="pct">%</option><option value="frac">0–1</option></select></label>
+          <label id="thickness-label">Film thickness <input type="number" id="thickness" min="0" step="any" placeholder="optional"> nm</label>
+        </div>
+        <textarea id="data-text" aria-label="Spectrum, two columns" placeholder="Paste two columns: wavelength, signal"></textarea>
+        <div class="row"><input type="file" id="data-file" aria-label="Open a data file" accept=".txt,.csv,.dat,.tsv,.asc"></div>
+        <div class="row">
+          <button id="btn-load" class="primary">Load pasted data</button>
+          <button id="btn-zno">ZnO film sample</button>
+          <button id="btn-tio2">TiO₂ powder sample</button>
+        </div>
+        <div id="data-status" class="message" role="status"></div>
+        <ul id="warnings"></ul>
+      </section>
+
+      <section>
+        <h2>Transition</h2>
+        <div class="row">
+          <select id="transition" aria-label="Transition type">
+            <option value="da">Direct allowed, (αhν)²</option><option value="ia">Indirect allowed, (αhν)^1/2</option>
+            <option value="df">Direct forbidden, (αhν)^2/3</option><option value="if">Indirect forbidden, (αhν)^1/3</option>
+          </select>
+        </div>
+        <div class="row"><label><input type="checkbox" id="use-baseline"> Use a baseline (doped or dye-modified samples)</label></div>
+        <div class="hint">With a baseline, Eg is where the Tauc line meets the baseline instead of zero (REF1). Use it only when the sample absorbs below its edge.</div>
+      </section>
+
+      <section>
+        <h2>Fit ranges</h2>
+        <div class="range" style="--c:var(--range-tauc)"><div class="row"><label>Tauc <input type="number" id="tauc-from" step="0.01"></label><label>to <input type="number" id="tauc-to" step="0.01"> eV</label></div></div>
+        <div class="range" id="base-range" style="--c:var(--range-base)"><div class="row"><label>Baseline <input type="number" id="base-from" step="0.01"></label><label>to <input type="number" id="base-to" step="0.01"> eV</label></div></div>
+        <div class="range" style="--c:var(--range-urbach)"><div class="row"><label>Urbach <input type="number" id="urb-from" step="0.01"></label><label>to <input type="number" id="urb-to" step="0.01"> eV</label></div></div>
+        <div class="row">
+          <button id="btn-auto">Find ranges automatically</button>
+          <button id="btn-csv">Show output data</button>
+        </div>
+        <div class="hint">Found automatically when you calculate. To change a range, type it or drag its coloured edges in the plot; the fit updates as you go.</div>
+        <div id="fit-status" class="message" role="status"></div>
+      </section>
+
+      <section>
+        <h2>Edge converter</h2>
+        <div class="row">
+          <label><input type="number" id="conv-nm" step="any" min="0" value="375"> nm</label> =
+          <label><input type="number" id="conv-ev" step="any" min="0" value="3.3062"> eV</label>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right column: plot and results -->
+    <div>
+      <section>
+        <div class="row" style="margin-top:0">
+          <button id="btn-calc" class="primary">Calculate band gap</button>
+          <button data-view="raw" aria-pressed="true">Spectrum</button>
+          <button data-view="tauc" aria-pressed="false" disabled>Tauc</button>
+          <button data-view="urbach" aria-pressed="false" disabled>Urbach</button>
+        </div>
+        <div class="plot-box"><canvas id="plot" tabindex="-1" role="img" aria-label="Plot of the spectrum and fits; the numbers are in the results table"></canvas><div id="zoom-box" hidden></div></div>
+        <div class="row" style="margin-bottom:0">
+          <button id="btn-unzoom" disabled>Undo zoom</button>
+          <button id="btn-out" disabled>Zoom out</button>
+          <button id="btn-out-x" disabled>Zoom out x</button>
+          <button id="btn-out-y" disabled>Zoom out y</button>
+          <button id="btn-whole" disabled>Whole spectrum</button>
+          <button id="btn-edge" hidden>Band edge</button>
+          <button id="btn-hide" disabled>Hide x, y</button>
+          <span class="hint">Click to read the x and y values at that point; click it again to hide them. Hold the left button and drag over an area to zoom in. Zoom out also goes past the data.</span>
+        </div>
+      </section>
+      <section>
+        <h2>Results</h2>
+        <div id="results"><span class="hint">Load a spectrum to see the band gap.</span></div>
+        <div id="output-box" hidden>
+          <h2 style="margin-top:14px">Output data</h2>
+          <div class="hint">Plot <b>Tauc_y</b> (points) and <b>Slope_line</b> (line) against <b>E_eV</b>. For the Urbach plot, use <b>ln_alpha</b> and <b>Urbach_line</b>.</div>
+          <div class="row"><button id="btn-copy" class="primary">Copy output data</button><label>Decimals <select id="decimal"><option value="point">point (3.28)</option><option value="comma">comma (3,28)</option></select></label><span id="copy-status" class="hint" role="status"></span></div>
+          <textarea id="csv-output" aria-label="Output data, tab-separated" readonly wrap="off"></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<footer>© 2026 Sci-Sim. All rights reserved.</footer>
+
+<!-- ORDER MATTERS: each file needs the ones above it. -->
+<script src="bg-core.js"></script>
+<script src="bg-plot.js"></script>
+<script src="bg-app.js"></script>
+<!-- Keeps what a visitor typed when a new version is published on claude.ai; does nothing elsewhere. -->
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

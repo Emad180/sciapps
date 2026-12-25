@@ -1,0 +1,100 @@
+/*
+ * bandgap.css  -  Look of the Band Gap Calculator (same theme as tl-fitter.css)
+ * TO CHANGE THE COLOURS: edit the tokens below only. bg-plot.js reads them too.
+ */
+:root {
+  /* Dark "chrome": page background, header and footer */
+  --chrome-bg: #0f1c26; --chrome-border: #2d4150; --chrome-text: #e4edf2; --chrome-muted: #93a6b3;
+  /* Teal accent on the dark chrome */
+  --accent: #4cc3d6; --accent-ink: #06232a;
+  --youtube: #e62117; --youtube-hover: #ff2d20;
+  /* White panels */
+  --panel-bg: #ffffff; --ink: #13222d; --muted: #5a6b78; --border: #c9d5dd; --field-bg: #eef3f6;
+  --brand: #0b6e80; --on-brand: #ffffff; --error: #b3261e;
+  /* Fit ranges: Tauc, baseline, Urbach */
+  --range-tauc: #d1495b; --range-base: #2e86ab; --range-urbach: #c77d0a;
+    /* Fit lines: Tauc, Urbach */
+  --line-tauc: #b0102c; --line-urbach: #a34e00;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+html { background: var(--chrome-bg); scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--chrome-bg); color: var(--ink); font: 14px/1.45 "IBM Plex Sans", system-ui, sans-serif; }
+
+/* One screen: header on top, two columns fill the rest, footer just below */
+.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+
+/* Header */
+header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 10px 18px;
+  background: var(--chrome-bg); color: var(--chrome-text); border-bottom: 1px solid var(--chrome-border);
+}
+h1 { font-size: 20px; margin: 0; }
+header p { margin: 2px 0 0; color: var(--chrome-muted); }
+header p a { color: inherit; }
+.logo {
+  font: italic 700 26px/1 "IBM Plex Sans", system-ui, sans-serif; background: var(--accent); color: var(--accent-ink);
+  border-radius: 6px; padding: 7px 11px; text-decoration: none; letter-spacing: .5px;
+}
+nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+nav a { border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; padding: 6px 14px; text-decoration: none; font-weight: 600; }
+nav a:hover, nav a:focus-visible { background: var(--accent); color: var(--accent-ink); outline: none; }
+nav a.youtube { display: flex; align-items: center; gap: 7px; background: var(--youtube); border-color: var(--youtube); color: #fff; }
+nav a.youtube:hover, nav a.youtube:focus-visible { background: var(--youtube-hover); border-color: var(--youtube-hover); color: #fff; }
+
+footer { background: var(--chrome-bg); color: var(--chrome-muted); text-align: center; font-size: 12px; padding: 8px 18px; border-top: 1px solid var(--chrome-border); }
+
+/* Two columns that scroll separately */
+main {
+  display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  gap: 14px; padding: 12px 18px 8px; flex: 1; min-height: 0;
+}
+main > div { overflow-y: auto; min-height: 0; min-width: 0; padding-right: 4px; }
+
+/* Panels and form controls */
+section { background: var(--panel-bg); color: var(--ink); color-scheme: light; border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+h2 { font-size: 14px; margin: 0 0 8px; }
+textarea { width: 100%; height: 84px; font: 12px "IBM Plex Mono", monospace; background: var(--field-bg); color: var(--ink); border: 1px solid var(--border); border-radius: 4px; padding: 6px; }
+input, select { font: inherit; color: var(--ink); background: var(--field-bg); border: 1px solid var(--border); border-radius: 4px; padding: 3px 5px; max-width: 100%; }
+input[type=number] { width: 78px; font-family: "IBM Plex Mono", monospace; }
+input[type=checkbox] { accent-color: var(--brand); }
+button { font: inherit; cursor: pointer; border: 1px solid var(--brand); background: transparent; color: var(--brand); border-radius: 4px; padding: 5px 10px; }
+button.primary, button[aria-pressed=true] { background: var(--brand); color: var(--on-brand); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+input:disabled, button:disabled { opacity: .5; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0; }
+.row label { color: var(--muted); }
+.hint { color: var(--muted); font-size: 12px; }
+[hidden] { display: none !important; }
+
+/* A fit range, with the colour it has in the plot */
+.range { border: 1px solid var(--border); border-left: 5px solid var(--c); border-radius: 4px; padding: 4px 8px; margin: 6px 0; }
+
+.message { color: var(--muted); margin: 4px 0; }
+.message.err { color: var(--error); }
+#csv-output { height: 260px; white-space: pre; overflow: auto; tab-size: 14; }
+#warnings { margin: 6px 0 0; padding-left: 18px; color: var(--error); font-size: 13px; }
+#warnings:empty { display: none; }
+
+/* Plot and results */
+.plot-box { position: relative; width: 100%; height: 440px; }
+#zoom-box { position: absolute; border: 1px solid var(--brand); background: color-mix(in srgb, var(--brand) 15%, transparent); pointer-events: none; }
+canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; user-select: none; outline: none; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-family: "IBM Plex Mono", monospace; font-size: 12px; margin-bottom: 8px; }
+th, td { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th { color: var(--muted); font-weight: 400; }
+th:first-child, td:first-child { text-align: left; }
+tr.current td { color: var(--brand); font-weight: 600; }
+
+@media (max-width: 900px) {
+  /* One column: plot and results on top, controls below */
+  main { display: flex; flex-direction: column; gap: 8px; }
+  main > div:first-child { flex: 1; }
+  main > div:last-child { order: -1; flex: none; max-height: 52vh; }
+  .plot-box { height: 260px; }
+}
+@media (max-width: 600px) { header p { display: none; } nav a { padding: 5px 10px; } }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px; } button { padding: 9px 12px; } input[type=checkbox] { width: 20px; height: 20px; } }
