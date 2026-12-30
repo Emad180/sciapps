@@ -6,7 +6,7 @@
 
   /** Top-bar addresses. An empty one leaves the button in place but inactive. */
   const LINKS = {
-    youtube: '',   // <- paste the tutorial address here when the video is ready
+    youtube: 'https://youtu.be/nBFDWEgZQtQ',   // <- paste the tutorial address here when the video is ready
     analysis: 'https://analysis.sci-sim.com/',
     software: 'https://sciapps.sci-sim.com/CIE1931.html',
   };
